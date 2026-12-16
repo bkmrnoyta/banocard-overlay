@@ -86,9 +86,9 @@ const THEMES = {
 // Every box is [x, y, width, height] on the 1080x1920 page.
 const LAYOUTS = {
   twitch: {label: "Twitch classic", hint: "Game on top, cam on the left", game: [34, 160, 1012, 570], cam: [34, 790, 500, 376], name: [568, 866, 478, 76], tag: [568, 876], goal: [568, 946, 478, 100], alert: [568, 1070, 478, 96], chat: [34, 1226, 1012, 660]},
-  stack: {label: "Cam on top", hint: "Big cam, game below", cam: [0, 0, 1080, 570], game: [0, 700, 1080, 608], strip: [0, 570, 1080, 130], name: [40, 648, 600, 62], tag: [40, 654], goal: [660, 592, 386, 86], alert: [34, 1332, 1012, 80], chat: [34, 1440, 1012, 446], bleed: true},
+  stack: {label: "Cam on top", hint: "Big cam, game below", warn: [24, 722, 720, 66], cam: [0, 0, 1080, 570], game: [0, 700, 1080, 608], strip: [0, 570, 1080, 130], name: [40, 648, 600, 62], tag: [40, 654], goal: [660, 592, 386, 86], alert: [34, 1332, 1012, 80], chat: [34, 1440, 1012, 446], bleed: true},
   side: {label: "Portrait cam", hint: "Tall cam, info beside it", cam: [34, 150, 420, 560], game: [34, 770, 1012, 570], name: [490, 244, 556, 84], tag: [490, 254], goal: [490, 350, 556, 160], alert: [490, 550, 556, 160], chat: [34, 1400, 1012, 486]},
-  focus: {label: "Game focus", hint: "Big game, small cam", game: [0, 0, 1080, 1180], cam: [700, 820, 346, 346], strip: [0, 1180, 1080, 130], name: [40, 1258, 600, 62], tag: [40, 1264], goal: [660, 1202, 386, 86], alert: [34, 1332, 1012, 80], chat: [34, 1440, 1012, 446], bleed: true},
+  focus: {label: "Game focus", hint: "Big game, small cam", warn: [24, 1090, 650, 66], game: [0, 0, 1080, 1180], cam: [700, 820, 346, 346], strip: [0, 1180, 1080, 130], name: [40, 1258, 600, 62], tag: [40, 1264], goal: [660, 1202, 386, 86], alert: [34, 1332, 1012, 80], chat: [34, 1440, 1012, 446], bleed: true},
   console: {label: "Console 4:3", hint: "For PS1 and retro games", game: [60, 150, 960, 720], cam: [546, 930, 500, 376], name: [40, 1012, 470, 82], tag: [40, 1022], goal: [34, 1090, 470, 96], alert: [34, 1210, 470, 96], chat: [34, 1366, 1012, 520]},
   chatting: {label: "Just chatting", hint: "Cam only, no game", cam: [34, 150, 1012, 860], name: [40, 1122, 560, 84], tag: [40, 1132], goal: [620, 1050, 426, 76], alert: [620, 1146, 426, 76], chat: [34, 1280, 1012, 606]},
   original: {label: "PS1 original", hint: "Round cam, 4:3 game", original: true, game: [60, 124, 960, 720], cam: [18, 911, 464, 348], goal: [496, 1012, 548, 120], alert: [496, 1146, 548, 128]},
@@ -96,14 +96,17 @@ const LAYOUTS = {
   brb: {label: "Be right back", hint: "While you take a break", scene: "Sandali lang, babalik ako"},
   ending: {label: "Ending", hint: "After the live", scene: "Salamat sa panonood!"}
 };
-const SCENE = {name: [80, 800, 920, 190], center: true, chat: [34, 1226, 1012, 660]};
-// Frames start at the top edge. With gap, they leave the strip that TikTok's own buttons cover on phones.
+const SCENE = {warn: [140, 960, 800, 76], name: [80, 800, 920, 190], center: true, chat: [34, 1226, 1012, 660]};
+// What TikTok draws over the 1080x1920 page on a phone: Game Ranking and LIVE Goal at y 30-95, gift banners at y 1160-1265 on the left, chat from about y 1290.
+// Frames start at the top edge. With gap, they start just below Game Ranking and LIVE Goal.
 function getLayout(key, gap) {
-  const L = {...LAYOUTS[key]}; if (gap || L.scene || L.bleed || L.original) return L;
-  if (key === "chatting") { L.cam = [34, 24, 1012, 986]; return L; }
-  const first = key === "side" ? L.cam : L.game, up = key === "console" ? 87 : first[1] - 24;
+  const L = {...LAYOUTS[key]}, start = gap ? 118 : 24; if (L.scene || L.bleed || L.original) return L;
+  if (key === "chatting") { L.cam = [34, start, 1012, 1010 - start]; return L; }
+  // A shorter cam row keeps the chat header, and the disclaimer in it, above the gift banners.
+  if (key === "twitch" && gap) return {...L, game: [34, 118, 1012, 570], cam: [34, 748, 500, 282], name: [568, 824, 478, 76], tag: [568, 834], goal: [568, 884, 478, 64], alert: [568, 966, 478, 64], chat: [34, 1090, 1012, 796]};
+  const first = key === "side" ? L.cam : L.game, up = key === "console" ? 111 - start : first[1] - start;
   for (const k of ["game", "cam", "name", "tag", "goal", "alert", "chat"]) { L[k] = [...L[k]]; L[k][1] -= up; }
-  L.chat[3] += up; if (key === "console") L.game = [34, 24, 1012, 759];
+  L.chat[3] += up; if (key === "console") L.game = [34, start, 1012, 759];
   return L;
 }
 let layout = null, current = "", scene = null, hosted = {}, channel = "";
@@ -252,7 +255,7 @@ async function show(name, title, warning) {
   const line = L.scene ? query.get("text") || L.scene : title ? `${CONFIG.playing} ${title}` : CONFIG.idle;
   const key = [name, big, line, warning].join("|"); if (key === current) return; current = key;
   const b = THEMES[name], [nx, ny, nw, nh] = L.name, [cx, cy, cw] = L.chat;
-  const t = {...b, nx, ny, nh, tw: nw, center: L.center, cast: b.cast || DARK, tx: L.tag ? L.tag[0] : nx, ty: L.tag ? L.tag[1] : ny + 34, lsize: L.center ? b.size * 1.7 : L.bleed ? b.size * .94 : b.size, warn: [cx + 22, cy + 74, cw - 44, 76]};
+  const t = {...b, nx, ny, nh, tw: nw, center: L.center, cast: b.cast || DARK, tx: L.tag ? L.tag[0] : nx, ty: L.tag ? L.tag[1] : ny + 34, lsize: L.center ? b.size * 1.7 : L.bleed ? b.size * .94 : b.size, warn: L.warn || [cx + 290, cy + 9, cw - 312, 64]};
   if (scene && scene.dataset.theme === name) { setLine(scene.querySelector(".tg"), line, t); setName(scene.querySelector(".nm"), big, t); setWarning(scene.querySelector(".dc"), warning, t); return; }
   const el = document.createElement("div"), old = scene, beam = L.cam && !(L.bleed && L.cam[0] === 0) ? L.cam : null; scene = el;
   el.className = "scene"; el.dataset.theme = name; el.style.opacity = 0;
@@ -323,7 +326,7 @@ function startPicker() {
   if (!LAYOUTS[pick.layout]) pick.layout = "twitch"; if (pick.theme !== "auto" && !THEMES[pick.theme]) pick.theme = "chrono";
   $("#pick").innerHTML = `<div><h1>Choose your overlay</h1><p>Pick a layout and a theme, check the preview, then copy the link into LIVE Studio.</p>
     <h2>Layout</h2><div class="opts" id="layouts"></div>
-    <label class="check" id="gaps"><input type="checkbox" id="gap"><span>Leave space at the top<small>TikTok shows its own buttons over the top of the screen on phones. Check this to keep your game clear of them.</small></span></label>
+    <label class="check" id="gaps"><input type="checkbox" id="gap"><span>Leave space at the top<small>On phones, TikTok puts Game Ranking and LIVE Goal over the top of your video. Check this to start the frame below them.</small></span></label>
     <h2>PS1 theme</h2><div class="opts themes" id="ps1"></div>
     <h2>Modern theme</h2><div class="opts themes" id="modern"></div>
     <h2>Text on the overlay</h2>
