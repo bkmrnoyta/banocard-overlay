@@ -97,6 +97,15 @@ const LAYOUTS = {
   ending: {label: "Ending", hint: "After the live", scene: "Salamat sa panonood!"}
 };
 const SCENE = {name: [80, 800, 920, 190], center: true, chat: [34, 1226, 1012, 660]};
+// Frames start at the top edge. With gap, they leave the strip that TikTok's own buttons cover on phones.
+function getLayout(key, gap) {
+  const L = {...LAYOUTS[key]}; if (gap || L.scene || L.bleed || L.original) return L;
+  if (key === "chatting") { L.cam = [34, 24, 1012, 986]; return L; }
+  const first = key === "side" ? L.cam : L.game, up = key === "console" ? 87 : first[1] - 24;
+  for (const k of ["game", "cam", "name", "tag", "goal", "alert", "chat"]) { L[k] = [...L[k]]; L[k][1] -= up; }
+  L.chat[3] += up; if (key === "console") L.game = [34, 24, 1012, 759];
+  return L;
+}
 let layout = null, current = "", scene = null, hosted = {}, channel = "";
 
 function shape(kind, [x, y, w, h], o) {
@@ -239,7 +248,7 @@ async function setName(cv, text, t) {
 
 async function show(name, title, warning) {
   if (!THEMES[name]) name = "neon";
-  const L = LAYOUTS[layout].scene ? {...SCENE, ...LAYOUTS[layout]} : LAYOUTS[layout], big = channel;
+  const L = LAYOUTS[layout].scene ? {...SCENE, ...LAYOUTS[layout]} : getLayout(layout, query.has("gap")), big = channel;
   const line = L.scene ? query.get("text") || L.scene : title ? `${CONFIG.playing} ${title}` : CONFIG.idle;
   const key = [name, big, line, warning].join("|"); if (key === current) return; current = key;
   const b = THEMES[name], [nx, ny, nw, nh] = L.name, [cx, cy, cw] = L.chat;
@@ -262,7 +271,7 @@ const R = Math.random, KINDS = {
 let last = 0, parts = [], partKind = "";
 function draw(ms) {
   requestAnimationFrame(draw); if (ms - last < 33 || !scene) return;
-  const x = $("#fx").getContext("2d"), dt = Math.min(.1, (ms - last) / 1000), t = THEMES[scene.dataset.theme], k = KINDS[t.fx], L = LAYOUTS[layout], top = L.scene ? 0 : (L.chat || SCENE.chat)[1]; last = ms;
+  const x = $("#fx").getContext("2d"), dt = Math.min(.1, (ms - last) / 1000), t = THEMES[scene.dataset.theme], k = KINDS[t.fx], L = getLayout(layout, query.has("gap")), top = L.scene ? 0 : (L.chat || SCENE.chat)[1]; last = ms;
   if (partKind !== t.fx + top) { partKind = t.fx + top; parts = Array.from({length: k.n}, () => ({x: R() * 1080, y: top + R() * (1920 - top), r: 1 + R() * 2.4, v: k.v[0] + R() * (k.v[1] - k.v[0]), p: R() * 6.3, c: R() < .6})); }
   x.clearRect(0, 0, 1080, 1920);
   for (const d of parts) {
@@ -298,7 +307,7 @@ function startOverlay() {
     setTimeout(poll, 2000);
   };
   if (query.has("demo")) {
-    document.body.classList.add("demo"); const L = LAYOUTS[layout];
+    document.body.classList.add("demo"); const L = getLayout(layout, query.has("gap"));
     for (const [b, label] of [[L.game, "Game"], [L.cam, "Facecam"]]) if (b) $("#holes").insertAdjacentHTML("beforeend", `<div class="ph" style="left:${b[0]}px;top:${b[1]}px;width:${b[2]}px;height:${b[3]}px">${label}</div>`);
     document.documentElement.style.cssText = document.body.style.cssText = "width:100%;height:100%";
     const fit = () => { const s = Math.min(innerWidth / 1080, innerHeight / 1920); $("#stage").style.transform = `scale(${s})`; }; addEventListener("resize", fit); fit();
@@ -309,11 +318,12 @@ function startOverlay() {
 function startPicker() {
   document.body.classList.add("pick");
   const site = "https://bkmrnoyta.github.io/banocard-overlay/", $$ = q => document.querySelectorAll(q);
-  let pick = {layout: "twitch", theme: "chrono", warn: false, pc: false, name: "", title: "", note: ""}, timer;
+  let pick = {layout: "twitch", theme: "chrono", warn: false, gap: false, pc: false, name: "", title: "", note: ""}, timer;
   try { pick = {...pick, ...JSON.parse(localStorage.getItem("pick"))}; } catch {}
   if (!LAYOUTS[pick.layout]) pick.layout = "twitch"; if (pick.theme !== "auto" && !THEMES[pick.theme]) pick.theme = "chrono";
   $("#pick").innerHTML = `<div><h1>Choose your overlay</h1><p>Pick a layout and a theme, check the preview, then copy the link into LIVE Studio.</p>
     <h2>Layout</h2><div class="opts" id="layouts"></div>
+    <label class="check" id="gaps"><input type="checkbox" id="gap"><span>Leave space at the top<small>TikTok shows its own buttons over the top of the screen on phones. Check this to keep your game clear of them.</small></span></label>
     <h2>PS1 theme</h2><div class="opts themes" id="ps1"></div>
     <h2>Modern theme</h2><div class="opts themes" id="modern"></div>
     <h2>Text on the overlay</h2>
@@ -336,21 +346,22 @@ function startPicker() {
     else { pick.theme = k; if (k === "auto") pick.pc = true; else if (!THEMES[k].ps1 && LAYOUTS[pick.layout].original) pick.layout = "console"; }
     update();
   };
-  for (const id of ["warn", "pc"]) $("#" + id).onchange = e => { pick[id] = e.target.checked; if (!pick.pc && pick.theme === "auto") pick.theme = "chrono"; update(); };
+  for (const id of ["warn", "pc", "gap"]) $("#" + id).onchange = e => { pick[id] = e.target.checked; if (!pick.pc && pick.theme === "auto") pick.theme = "chrono"; update(); };
   for (const id of ["name", "title", "note"]) { $("#" + id).value = pick[id]; $("#" + id).oninput = e => { pick[id] = e.target.value; clearTimeout(timer); timer = setTimeout(update, 400); }; }
   $("#copy").onclick = async () => { clearTimeout(timer); update(); $("#url").select(); try { await navigator.clipboard.writeText($("#url").value); } catch { document.execCommand("copy"); } $("#copy").textContent = "Copied"; setTimeout(() => $("#copy").textContent = "Copy link", 1500); };
   let shown = "";
   function update() {
-    const L = LAYOUTS[pick.layout], z = v => Math.round(v * 2 / 3), q = [], text = v => encodeURIComponent(v.trim());
+    const L = getLayout(pick.layout, pick.gap), z = v => Math.round(v * 2 / 3), q = [], text = v => encodeURIComponent(v.trim());
     if (!L.original) q.push("layout=" + pick.layout); if (pick.theme !== "auto") q.push("theme=" + pick.theme);
     if (pick.name.trim()) q.push("name=" + text(pick.name)); if (!pick.pc && pick.title.trim() && !L.scene) q.push("title=" + text(pick.title));
+    if (pick.gap && !L.scene && !L.bleed && !L.original) q.push("gap");
     if (pick.warn) q.push("disclaimer" + (pick.note.trim() ? "=" + text(pick.note) : ""));
     const page = L.original ? "" : "pack.html";
     $("#url").value = pick.pc ? site + "live/" + (q.length ? "?" + q.join("&") : "") : site + page + "?" + [...q, "solo"].join("&");
     const view = "./" + page + "?" + [...q, ...(pick.theme === "auto" ? ["theme=chrono"] : []), "solo", "demo"].join("&");
     if (view !== shown) $(".view iframe").src = shown = view;
     $$("#layouts button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === pick.layout)); $$(".themes button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === pick.theme));
-    $("#warn").checked = pick.warn; $("#pc").checked = pick.pc; $("#game").hidden = pick.pc; $("#notes").hidden = !pick.warn;
+    $("#warn").checked = pick.warn; $("#gap").checked = pick.gap; $("#gaps").hidden = !!(L.scene || L.bleed || L.original); $("#pc").checked = pick.pc; $("#game").hidden = pick.pc; $("#notes").hidden = !pick.warn;
     $("#how").textContent = "Set the width to 1080 and the height to 1920. " + (pick.pc ? "Open the start file before you load the link. If you change the name, copy the link again." : "No terminal needed. If you change the name or the game, copy the link again.");
     $("#pos").innerHTML = [["Overlay", [0, 0, 1080, 1920]], ["Game", L.game], ["Camera", L.cam], ["Goal", L.goal], ["Alert", L.alert]].filter(r => r[1]).map(([n, b]) => `<tr><td>${n}</td><td>${n === "Goal" || n === "Alert" ? "fits in " : ""}${z(b[2])} × ${z(b[3])}</td><td>${z(b[0])}</td><td>${z(b[1])}</td></tr>`).join("");
     $("#order").textContent = L.scene ? "Show only this overlay and hide the game and camera." : "Source order, from the top: Alert, Goal, Overlay, Camera, Game.";
