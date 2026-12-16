@@ -566,12 +566,12 @@ function startOverlay() {
     catch { if (++misses % 4 === 0) await readHosted(); if (misses >= 3 || !scene) render(null); }
     setTimeout(poll, 2000);
   };
+  document.documentElement.style.cssText = document.body.style.cssText = "width:100%;height:100%";
+  const fit = () => { const s = Math.min(innerWidth / W, innerHeight / H); $("#stage").style.transform = `scale(${s})`; }; addEventListener("resize", fit); fit();
   if (query.has("demo")) {
     document.body.classList.add("demo"); const L = getLayout(layout, query.has("gap"));
     for (const [b, label] of [[L.game, "Game"], [L.cam, "Facecam"], [L.bare && L.alert, "Alert"]]) if (b) $("#holes").insertAdjacentHTML("beforeend", `<div class="ph" style="left:${b[0]}px;top:${b[1]}px;width:${b[2]}px;height:${b[3]}px">${label}</div>`);
     if (L.wide) $(".msgs").style.cssText = `left:${L.chat[0] + 22}px;bottom:${H - L.chat[1] - L.chat[3] + 22}px`;
-    document.documentElement.style.cssText = document.body.style.cssText = "width:100%;height:100%";
-    const fit = () => { const s = Math.min(innerWidth / W, innerHeight / H); $("#stage").style.transform = `scale(${s})`; }; addEventListener("resize", fit); fit();
     readHosted().then(() => render({theme: "", name: hosted.name, title: query.get("title") || hosted.game || "Game title", disclaimerText: hosted.disclaimer}));
   } else { readHosted().then(() => { if (!scene) render(null); }); poll(); }
 }
@@ -635,7 +635,7 @@ function startPicker() {
     $("#warn").checked = pick.warn; $("#gap").checked = pick.gap; $("#gaps").hidden = !!(L.scene || L.bleed || L.original || L.wide); $("#pc").checked = pick.pc; if ($("#title").value !== title) $("#title").value = title; $("#title").placeholder = pick.pc ? "Leave blank to detect automatically" : "Example: Chrono Cross";
     $("#colorbox").hidden = !tinted;
     if (tinted) { $("#" + THEMES[pick.theme].group).after($("#colorbox")); const t = THEMES[pick.theme]; $("#colorof").textContent = t.label; $("#colors").innerHTML = [["Original"], ...COLORS[pick.theme]].map(([label, filter], i) => tile(i, label, "", `url(${THUMBS[pick.theme]})`, filter)).join(""); $$("#colors button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.k === pick.color)); } $("#notes").hidden = !pick.warn;
-    $("#how").textContent = `Set the width to ${pick.wide ? 1920 : 1080} and the height to ${pick.wide ? 1080 : 1920}. ` + (pick.pc ? "Open the start file before you load the link. If you change the name, copy the link again." : "No terminal needed. If you change the name or the game, copy the link again.");
+    $("#how").textContent = `Set the width to ${pick.wide ? 1920 : 1080} and the height to ${pick.wide ? 1080 : 1920}. ${pick.wide ? "" : "If the bottom is cut off, use 774 and 1376 instead. "}` + (pick.pc ? "Open the start file before you load the link. If you change the name, copy the link again." : "No terminal needed. If you change the name or the game, copy the link again.");
     const chatTop = !L.scene && (pick.warn || pick.theme === "auto" || (THEMES[pick.theme] || {}).rated) ? 174 : 66;
     $("#pos").innerHTML = [["Overlay", pick.wide ? [0, 0, 1920, 1080] : [0, 0, 1080, 1920]], ["Game", L.game], ["Camera", L.cam], ["Goal", L.goal], ["Alert", L.alert], ["Chatbox", L.wide && [L.chat[0] + 14, L.chat[1] + chatTop, L.chat[2] - 28, L.chat[3] - chatTop - 14]]].filter(r => r[1]).map(([n, b]) => `<tr><td>${n}</td><td>${["Goal", "Alert", "Chatbox"].includes(n) ? "fits in " : ""}${z(b[2])} × ${z(b[3])}</td><td>${z(b[0])}</td><td>${z(b[1])}</td></tr>`).join("");
     $("#order").textContent = L.scene ? `Show only this overlay${pick.wide ? " and the chatbox," : ""} and hide the game and camera.` : `Source order, from the top: Alert, ${pick.wide ? "Chatbox, " : ""}Goal, Overlay, Camera, Game.`;
