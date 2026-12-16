@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fil">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -80,21 +80,21 @@ const THEMES = {
   sports: {label: "Sports", hint: "NBA 2K, EA FC", frame: "slant", base: ["#f4f7fb", "#8b9bb0", "#2a3850"], a: "#3fa2ff", b: "#ff3d3d", nfont: "400 $px Anton", font: "400 $px Anton", size: 31, caps: true, metal: [[150, 170, 196], [232, 240, 250], [255, 255, 255]], panel: "#08152b", ink: "#ffffff", fx: "confetti"},
   horror: {label: "Horror", hint: "Phasmophobia, Outlast", frame: "torn", base: ["#5d3230", "#26100f", "#0a0404"], a: "#ff2f22", b: "#8f1a14", nfont: "400 $px 'Pirata One'", font: "400 $px 'Pirata One'", size: 40, caps: false, metal: [[84, 8, 6], [206, 40, 30], [255, 190, 170]], panel: "#0a0404", ink: "#ffd9d0", fx: "dust"},
   neon: {label: "Neon purple", hint: "Twitch style", frame: "round", base: ["#5a36a8", "#2a1458", "#12082a"], a: "#a970ff", b: "#35e0ff", nfont: "800 $px Unbounded", font: "600 $px Unbounded", size: 25, caps: true, metal: [[150, 90, 255], [214, 180, 255], [255, 255, 255]], panel: "#10072a", ink: "#f0e6ff", fx: "star", glow: true},
-  glass: {label: "Glass", hint: "Twitch style, malinis", frame: "round", base: ["#bfe3ef", "#4b7386", "#16303e"], a: "#8fe6ff", b: "#ff9d7a", nfont: "700 $px Outfit", font: "600 $px Outfit", size: 31, caps: false, metal: [[206, 226, 236], [246, 251, 254], [255, 255, 255]], panel: "#0b2331", ink: "#eefaff", fx: "star", thin: true},
+  glass: {label: "Glass", hint: "Twitch style, clean", frame: "round", base: ["#bfe3ef", "#4b7386", "#16303e"], a: "#8fe6ff", b: "#ff9d7a", nfont: "700 $px Outfit", font: "600 $px Outfit", size: 31, caps: false, metal: [[206, 226, 236], [246, 251, 254], [255, 255, 255]], panel: "#0b2331", ink: "#eefaff", fx: "star", thin: true},
   cozy: {label: "Cozy night", hint: "Stardew, Animal Crossing", frame: "soft", base: ["#ffe3bd", "#d99a6c", "#7a4a4a"], a: "#ffd27a", b: "#ff9fb0", nfont: "700 $px Fredoka", font: "600 $px Fredoka", size: 31, caps: false, metal: [[255, 186, 120], [255, 230, 180], [255, 252, 236]], panel: "#1c1a42", ink: "#fff0d8", fx: "firefly"}
 };
 // Every box is [x, y, width, height] on the 1080x1920 page.
 const LAYOUTS = {
-  twitch: {label: "Twitch classic", hint: "Laro sa taas, cam sa kaliwa", game: [34, 160, 1012, 570], cam: [34, 790, 500, 376], name: [568, 866, 478, 76], tag: [568, 876], goal: [568, 946, 478, 100], alert: [568, 1070, 478, 96], chat: [34, 1226, 1012, 660]},
-  stack: {label: "Cam sa taas", hint: "Malaking cam, laro sa ilalim", cam: [0, 0, 1080, 570], game: [0, 700, 1080, 608], strip: [0, 570, 1080, 130], name: [40, 648, 600, 62], tag: [40, 654], goal: [660, 592, 386, 86], alert: [34, 1332, 1012, 80], chat: [34, 1440, 1012, 446], bleed: true},
-  side: {label: "Cam na patayo", hint: "Portrait cam, info sa tabi", cam: [34, 150, 420, 560], game: [34, 770, 1012, 570], name: [490, 244, 556, 84], tag: [490, 254], goal: [490, 350, 556, 160], alert: [490, 550, 556, 160], chat: [34, 1400, 1012, 486]},
-  focus: {label: "Laro ang bida", hint: "Malaking laro, maliit na cam", game: [0, 0, 1080, 1180], cam: [700, 820, 346, 346], strip: [0, 1180, 1080, 130], name: [40, 1258, 600, 62], tag: [40, 1264], goal: [660, 1202, 386, 86], alert: [34, 1332, 1012, 80], chat: [34, 1440, 1012, 446], bleed: true},
-  console: {label: "Console 4:3", hint: "Para sa PS1 at retro", game: [60, 150, 960, 720], cam: [546, 930, 500, 376], name: [40, 1012, 470, 82], tag: [40, 1022], goal: [34, 1090, 470, 96], alert: [34, 1210, 470, 96], chat: [34, 1366, 1012, 520]},
-  chatting: {label: "Just chatting", hint: "Cam lang, walang laro", cam: [34, 150, 1012, 860], name: [40, 1122, 560, 84], tag: [40, 1132], goal: [620, 1050, 426, 76], alert: [620, 1146, 426, 76], chat: [34, 1280, 1012, 606]},
-  original: {label: "PS1 original", hint: "Bilog na cam, 4:3 na laro", original: true, game: [60, 124, 960, 720], cam: [18, 911, 464, 348], goal: [496, 1012, 548, 120], alert: [496, 1146, 548, 128]},
-  starting: {label: "Starting soon", hint: "Bago magsimula", scene: "Magsisimula na", cam: null},
-  brb: {label: "Be right back", hint: "Kapag may break", scene: "Sandali lang, babalik ako"},
-  ending: {label: "Ending", hint: "Pagtapos ng live", scene: "Salamat sa panonood!"}
+  twitch: {label: "Twitch classic", hint: "Game on top, cam on the left", game: [34, 160, 1012, 570], cam: [34, 790, 500, 376], name: [568, 866, 478, 76], tag: [568, 876], goal: [568, 946, 478, 100], alert: [568, 1070, 478, 96], chat: [34, 1226, 1012, 660]},
+  stack: {label: "Cam on top", hint: "Big cam, game below", cam: [0, 0, 1080, 570], game: [0, 700, 1080, 608], strip: [0, 570, 1080, 130], name: [40, 648, 600, 62], tag: [40, 654], goal: [660, 592, 386, 86], alert: [34, 1332, 1012, 80], chat: [34, 1440, 1012, 446], bleed: true},
+  side: {label: "Portrait cam", hint: "Tall cam, info beside it", cam: [34, 150, 420, 560], game: [34, 770, 1012, 570], name: [490, 244, 556, 84], tag: [490, 254], goal: [490, 350, 556, 160], alert: [490, 550, 556, 160], chat: [34, 1400, 1012, 486]},
+  focus: {label: "Game focus", hint: "Big game, small cam", game: [0, 0, 1080, 1180], cam: [700, 820, 346, 346], strip: [0, 1180, 1080, 130], name: [40, 1258, 600, 62], tag: [40, 1264], goal: [660, 1202, 386, 86], alert: [34, 1332, 1012, 80], chat: [34, 1440, 1012, 446], bleed: true},
+  console: {label: "Console 4:3", hint: "For PS1 and retro games", game: [60, 150, 960, 720], cam: [546, 930, 500, 376], name: [40, 1012, 470, 82], tag: [40, 1022], goal: [34, 1090, 470, 96], alert: [34, 1210, 470, 96], chat: [34, 1366, 1012, 520]},
+  chatting: {label: "Just chatting", hint: "Cam only, no game", cam: [34, 150, 1012, 860], name: [40, 1122, 560, 84], tag: [40, 1132], goal: [620, 1050, 426, 76], alert: [620, 1146, 426, 76], chat: [34, 1280, 1012, 606]},
+  original: {label: "PS1 original", hint: "Round cam, 4:3 game", original: true, game: [60, 124, 960, 720], cam: [18, 911, 464, 348], goal: [496, 1012, 548, 120], alert: [496, 1146, 548, 128]},
+  starting: {label: "Starting soon", hint: "Before you begin", scene: "Magsisimula na", cam: null},
+  brb: {label: "Be right back", hint: "While you take a break", scene: "Sandali lang, babalik ako"},
+  ending: {label: "Ending", hint: "After the live", scene: "Salamat sa panonood!"}
 };
 const SCENE = {name: [80, 800, 920, 190], center: true, chat: [34, 1226, 1012, 660]};
 let layout = null, current = "", scene = null, hosted = {}, channel = "";
@@ -299,7 +299,7 @@ function startOverlay() {
   };
   if (query.has("demo")) {
     document.body.classList.add("demo"); const L = LAYOUTS[layout];
-    for (const [b, label] of [[L.game, "Laro"], [L.cam, "Facecam"]]) if (b) $("#holes").insertAdjacentHTML("beforeend", `<div class="ph" style="left:${b[0]}px;top:${b[1]}px;width:${b[2]}px;height:${b[3]}px">${label}</div>`);
+    for (const [b, label] of [[L.game, "Game"], [L.cam, "Facecam"]]) if (b) $("#holes").insertAdjacentHTML("beforeend", `<div class="ph" style="left:${b[0]}px;top:${b[1]}px;width:${b[2]}px;height:${b[3]}px">${label}</div>`);
     document.documentElement.style.cssText = document.body.style.cssText = "width:100%;height:100%";
     const fit = () => { const s = Math.min(innerWidth / 1080, innerHeight / 1920); $("#stage").style.transform = `scale(${s})`; }; addEventListener("resize", fit); fit();
     readHosted().then(() => render({theme: "", name: hosted.name, title: query.get("title") || hosted.game || "Game title", disclaimerText: hosted.disclaimer}));
@@ -312,23 +312,23 @@ function startPicker() {
   let pick = {layout: "twitch", theme: "chrono", warn: false, pc: false, name: "", title: "", note: ""}, timer;
   try { pick = {...pick, ...JSON.parse(localStorage.getItem("pick"))}; } catch {}
   if (!LAYOUTS[pick.layout]) pick.layout = "twitch"; if (pick.theme !== "auto" && !THEMES[pick.theme]) pick.theme = "chrono";
-  $("#pick").innerHTML = `<div><h1>Pumili ng overlay</h1><p>Pumili ng layout at theme, tingnan ang itsura, tapos kopyahin ang link papunta sa LIVE Studio.</p>
+  $("#pick").innerHTML = `<div><h1>Choose your overlay</h1><p>Pick a layout and a theme, check the preview, then copy the link into LIVE Studio.</p>
     <h2>Layout</h2><div class="opts" id="layouts"></div>
     <h2>PS1 theme</h2><div class="opts themes" id="ps1"></div>
     <h2>Modern theme</h2><div class="opts themes" id="modern"></div>
-    <h2>Nakasulat sa overlay</h2>
-    <div class="fields" id="texts"><label>Pangalan ng channel<input id="name" maxlength="60" placeholder="${CONFIG.name}"></label><label>Laro ngayon<input id="title" maxlength="60" placeholder="Halimbawa: Chrono Cross"></label></div>
-    <label class="check"><input type="checkbox" id="warn">Laging ipakita ang disclaimer</label>
-    <div class="fields" id="notes"><label>Laman ng disclaimer<input id="note" maxlength="200" placeholder="Blangko: gagamitin ang nasa disclaimer.txt"></label></div>
-    <label class="check"><input type="checkbox" id="pc"><span>Gamitin ang start file sa computer<small>Kusang nakikilala ang laro sa DuckStation, at galing sa name.txt at game.txt ang nakasulat. Kailangang nakabukas ang terminal.</small></span></label>
-    <h2>Link para sa LIVE Studio</h2><div class="link"><input id="url" readonly aria-label="Link ng overlay"><button id="copy">Kopyahin</button></div>
+    <h2>Text on the overlay</h2>
+    <div class="fields"><label>Channel name<input id="name" maxlength="60" placeholder="${CONFIG.name}"></label><label id="game">Current game<input id="title" maxlength="60" placeholder="Example: Chrono Cross"></label></div>
+    <label class="check"><input type="checkbox" id="warn">Always show the disclaimer</label>
+    <div class="fields" id="notes"><label>Disclaimer text<input id="note" maxlength="200" placeholder="Leave blank to use disclaimer.txt"></label></div>
+    <label class="check"><input type="checkbox" id="pc"><span>Use the start file on this computer<small>Detects the game open in DuckStation. For other games, type the title in game.txt. The terminal window must stay open.</small></span></label>
+    <h2>Link for LIVE Studio</h2><div class="link"><input id="url" readonly aria-label="Overlay link"><button id="copy">Copy link</button></div>
     <p style="margin-top:10px" id="how"></p>
-    <h2>Puwesto sa LIVE Studio (720 × 1280 na canvas)</h2><table><thead><tr><th>Source</th><th>Laki</th><th>Mula kaliwa</th><th>Mula taas</th></tr></thead><tbody id="pos"></tbody></table>
-    <p style="margin:12px 0 40px" id="order"></p></div><div class="view"><iframe title="Preview ng overlay"></iframe></div>`;
+    <h2>Positions in LIVE Studio (720 × 1280 canvas)</h2><table><thead><tr><th>Source</th><th>Size</th><th>From left</th><th>From top</th></tr></thead><tbody id="pos"></tbody></table>
+    <p style="margin:12px 0 40px" id="order"></p></div><div class="view"><iframe title="Overlay preview"></iframe></div>`;
   const tile = (k, label, hint, art) => `<button data-k="${k}"${art ? ` style="background-image:linear-gradient(#0000 20%,#000b),${art}"` : ""}><span>${label}<small${art ? ' style="color:#e6e9ef"' : ""}>${hint}</small></span></button>`;
   const themes = ps1 => Object.entries(THEMES).filter(([, t]) => !!t.ps1 === ps1).map(([k, t]) => tile(k, t.label, t.hint, `url(${ART[k]})`)).join("");
   $("#layouts").innerHTML = Object.entries(LAYOUTS).map(([k, l]) => tile(k, l.label, l.hint)).join("");
-  $("#ps1").innerHTML = themes(true) + tile("auto", "Kusang magpalit", "Ayon sa laro, may terminal", `linear-gradient(90deg,#1f6f86,#4a2a86 45%,#7c1526 75%,#3a2415)`);
+  $("#ps1").innerHTML = themes(true) + tile("auto", "Automatic", "Follows the game, needs terminal", `linear-gradient(90deg,#1f6f86,#4a2a86 45%,#7c1526 75%,#3a2415)`);
   $("#modern").innerHTML = themes(false);
   $("#pick").onclick = e => {
     const b = e.target.closest(".opts button"); if (!b) return; const k = b.dataset.k;
@@ -338,22 +338,22 @@ function startPicker() {
   };
   for (const id of ["warn", "pc"]) $("#" + id).onchange = e => { pick[id] = e.target.checked; if (!pick.pc && pick.theme === "auto") pick.theme = "chrono"; update(); };
   for (const id of ["name", "title", "note"]) { $("#" + id).value = pick[id]; $("#" + id).oninput = e => { pick[id] = e.target.value; clearTimeout(timer); timer = setTimeout(update, 400); }; }
-  $("#copy").onclick = async () => { clearTimeout(timer); update(); $("#url").select(); try { await navigator.clipboard.writeText($("#url").value); } catch { document.execCommand("copy"); } $("#copy").textContent = "Nakopya"; setTimeout(() => $("#copy").textContent = "Kopyahin", 1500); };
+  $("#copy").onclick = async () => { clearTimeout(timer); update(); $("#url").select(); try { await navigator.clipboard.writeText($("#url").value); } catch { document.execCommand("copy"); } $("#copy").textContent = "Copied"; setTimeout(() => $("#copy").textContent = "Copy link", 1500); };
   let shown = "";
   function update() {
     const L = LAYOUTS[pick.layout], z = v => Math.round(v * 2 / 3), q = [], text = v => encodeURIComponent(v.trim());
     if (!L.original) q.push("layout=" + pick.layout); if (pick.theme !== "auto") q.push("theme=" + pick.theme);
-    if (!pick.pc) { if (pick.name.trim()) q.push("name=" + text(pick.name)); if (pick.title.trim() && !L.scene) q.push("title=" + text(pick.title)); }
+    if (pick.name.trim()) q.push("name=" + text(pick.name)); if (!pick.pc && pick.title.trim() && !L.scene) q.push("title=" + text(pick.title));
     if (pick.warn) q.push("disclaimer" + (pick.note.trim() ? "=" + text(pick.note) : ""));
     const page = L.original ? "" : "pack.html";
     $("#url").value = pick.pc ? site + "live/" + (q.length ? "?" + q.join("&") : "") : site + page + "?" + [...q, "solo"].join("&");
     const view = "./" + page + "?" + [...q, ...(pick.theme === "auto" ? ["theme=chrono"] : []), "solo", "demo"].join("&");
     if (view !== shown) $(".view iframe").src = shown = view;
     $$("#layouts button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === pick.layout)); $$(".themes button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === pick.theme));
-    $("#warn").checked = pick.warn; $("#pc").checked = pick.pc; $("#texts").hidden = pick.pc; $("#notes").hidden = !pick.warn;
-    $("#how").textContent = "Ilagay ang W 1080 at H 1920. " + (pick.pc ? "Buksan muna ang start file bago i-load ang link." : "Hindi kailangan ng terminal. Kapag nagpalit ka ng laro o pangalan, kopyahin ulit ang link.");
-    $("#pos").innerHTML = [["Overlay", [0, 0, 1080, 1920]], ["Laro", L.game], ["Camera", L.cam], ["Goal", L.goal], ["Alert", L.alert]].filter(r => r[1]).map(([n, b]) => `<tr><td>${n}</td><td>${n === "Goal" || n === "Alert" ? "kasya sa " : ""}${z(b[2])} × ${z(b[3])}</td><td>${z(b[0])}</td><td>${z(b[1])}</td></tr>`).join("");
-    $("#order").textContent = L.scene ? "Ipakita lang ang overlay na ito at itago ang laro at camera." : "Pagkakasunod sa listahan, mula taas: Alert, Goal, Overlay, Camera, Laro.";
+    $("#warn").checked = pick.warn; $("#pc").checked = pick.pc; $("#game").hidden = pick.pc; $("#notes").hidden = !pick.warn;
+    $("#how").textContent = "Set the width to 1080 and the height to 1920. " + (pick.pc ? "Open the start file before you load the link. If you change the name, copy the link again." : "No terminal needed. If you change the name or the game, copy the link again.");
+    $("#pos").innerHTML = [["Overlay", [0, 0, 1080, 1920]], ["Game", L.game], ["Camera", L.cam], ["Goal", L.goal], ["Alert", L.alert]].filter(r => r[1]).map(([n, b]) => `<tr><td>${n}</td><td>${n === "Goal" || n === "Alert" ? "fits in " : ""}${z(b[2])} × ${z(b[3])}</td><td>${z(b[0])}</td><td>${z(b[1])}</td></tr>`).join("");
+    $("#order").textContent = L.scene ? "Show only this overlay and hide the game and camera." : "Source order, from the top: Alert, Goal, Overlay, Camera, Game.";
     try { localStorage.setItem("pick", JSON.stringify(pick)); } catch {}
   }
   update();
