@@ -164,7 +164,7 @@ const first = Object.keys(THEMES)[0];
 // name.txt and disclaimer.txt beside this page are used whenever the helper on the PC is not answering.
 async function readHosted() {
   if (!location.protocol.startsWith("http")) return;
-  for (const [file, max] of [["name", 60], ["disclaimer", 200]]) try {
+  for (const [file, max] of [["name", 60], ["disclaimer", 200], ["game", 60]]) try {
     const r = await fetch(`${file}.txt?${Date.now()}`, {cache: "no-store"});
     if (r.ok) hosted[file] = (await r.text()).trim().replace(/\s+/g, " ").slice(0, max);
   } catch {}
@@ -174,11 +174,13 @@ const pinned = FIXED || query.get("theme");
 const warnAlways = query.has("disclaimer") || (pinned && ["gothic", "dread"].includes(pinned));
 function render(g) {
   channel = query.get("name") || (g && g.name) || hosted.name || CONFIG.name;
-  show(pinned || (g && THEMES[g.theme] ? g.theme : first), query.get("title") || (g ? g.title : ""),
-    (g && g.disclaimer) || (warnAlways ? (g ? g.disclaimerText : hosted.disclaimer) : ""));
+  show(pinned || (g && THEMES[g.theme] ? g.theme : first), query.get("title") || (g ? g.title : hosted.game || ""),
+    (g && g.disclaimer) || (warnAlways ? (query.get("disclaimer") || (g && g.disclaimerText) || hosted.disclaimer) : ""));
 }
 let misses = 0;
 async function poll() {
+  // solo: the link carries everything, so the PC is never asked.
+  if (query.has("solo")) { await readHosted(); render(null); setTimeout(poll, 30000); return; }
   try {
     const g = await (await fetch(CONFIG.helper + "/game", {cache: "no-store", signal: AbortSignal.timeout(3000)})).json();
     misses = 0; render(g);
