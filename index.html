@@ -92,13 +92,13 @@ async function setName(cv, text, t) {
   if (t.caps) text = text.toUpperCase();
   await Promise.race([document.fonts.load(t.nfont.replace("$", 90), text), new Promise(r => setTimeout(r, 4000))]).catch(() => {});
   if (cv.dataset.text.toUpperCase() !== text.toUpperCase()) return;
-  const S = 2, P = 24, BH = 84, w = t.tw + 2 * P, h = BH + 2 * P, W = w * S, H = h * S;
+  const S = 2, P = 24, BH = t.nh || 84, w = t.tw + 2 * P, h = BH + 2 * P, W = w * S, H = h * S;
   const words = text.trim().split(/\s+/), layouts = [[words.join(" ")]];
   for (let i = 1; i < words.length; i++) layouts.push([words.slice(0, i).join(" "), words.slice(i).join(" ")]);
   const mask = document.createElement("canvas"); mask.width = W; mask.height = H;
   const m = mask.getContext("2d", {willReadFrequently: true});
   let best = {s: 0};
-  for (const lines of layouts) for (let s = 116; s > best.s; s--) {
+  for (const lines of layouts) for (let s = Math.round(BH * 1.4); s > best.s; s--) {
     m.font = t.nfont.replace("$", s);
     const b = lines.map(l => m.measureText(l)), gap = lines.length > 1 ? Math.max(6, s * .16) : 0;
     const tall = b.reduce((a, q) => a + q.actualBoundingBoxAscent + Math.max(0, q.actualBoundingBoxDescent), gap);
@@ -109,7 +109,7 @@ async function setName(cv, text, t) {
     m.setTransform(S, 0, 0, S, 0, 0); m.fillStyle = "#fff"; m.font = t.nfont.replace("$", best.s); m.filter = blur ? `blur(${blur * S}px)` : "none";
     let y = P + BH;
     for (let i = best.lines.length - 1; i >= 0; i--) {
-      y -= Math.max(0, best.b[i].actualBoundingBoxDescent); m.fillText(best.lines[i], P, y); y -= best.b[i].actualBoundingBoxAscent + best.gap;
+      y -= Math.max(0, best.b[i].actualBoundingBoxDescent); m.fillText(best.lines[i], t.center ? P + (t.tw - best.b[i].width) / 2 : P, y); y -= best.b[i].actualBoundingBoxAscent + best.gap;
     }
     return m.getImageData(0, 0, W, H).data;
   };
