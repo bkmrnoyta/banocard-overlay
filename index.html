@@ -168,23 +168,25 @@ async function readHosted() {
     const r = await fetch(`${file}.txt?${Date.now()}`, {cache: "no-store"});
     if (r.ok) hosted[file] = (await r.text()).trim().replace(/\s+/g, " ").slice(0, max);
   } catch {}
-  channel = query.get("name") || hosted.name || CONFIG.name;
 }
-if (FIXED || query.get("theme")) {
-  const tick = async () => { await readHosted(); show(FIXED || query.get("theme"), query.get("title"), query.has("disclaimer") || ["gothic", "dread"].includes(query.get("theme")) ? hosted.disclaimer : ""); setTimeout(tick, 15000); };
-  tick();
+// A theme in the link pins only the artwork; the name, game and disclaimer keep following the PC.
+const pinned = FIXED || query.get("theme");
+const warnAlways = query.has("disclaimer") || (pinned && ["gothic", "dread"].includes(pinned));
+function render(g) {
+  channel = query.get("name") || (g && g.name) || hosted.name || CONFIG.name;
+  show(pinned || (g && THEMES[g.theme] ? g.theme : first), query.get("title") || (g ? g.title : ""),
+    (g && g.disclaimer) || (warnAlways ? (g ? g.disclaimerText : hosted.disclaimer) : ""));
 }
-else {
-  let misses = 0;
-  const poll = async () => {
-    try {
-      const g = await (await fetch(CONFIG.helper + "/game", {cache: "no-store", signal: AbortSignal.timeout(3000)})).json();
-      misses = 0; channel = query.get("name") || g.name || CONFIG.name; show(THEMES[g.theme] ? g.theme : first, g.title, g.disclaimer);
-    } catch { if (++misses === 1 || misses % 8 === 0) await readHosted(); if (misses >= 3 || !scene) show(first, ""); }
-    setTimeout(poll, 2000);
-  };
-  poll();
+let misses = 0;
+async function poll() {
+  try {
+    const g = await (await fetch(CONFIG.helper + "/game", {cache: "no-store", signal: AbortSignal.timeout(3000)})).json();
+    misses = 0; render(g);
+  } catch { if (++misses % 4 === 0) await readHosted(); if (misses >= 3 || !scene) render(null); }
+  setTimeout(poll, 2000);
 }
+readHosted().then(() => { if (!scene) render(null); });
+poll();
 if (query.has("demo")) {
   document.body.classList.add("demo");
   const t = THEMES[FIXED || first], box = (e, b) => Object.assign(e.style, {left: b[0] + "px", top: b[1] + "px", width: b[2] + "px", height: b[3] + "px"});
