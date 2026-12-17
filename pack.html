@@ -580,13 +580,16 @@ const GROUPS = {ps1: "PS1 themes", retro: "Retro console themes", horror: "Horro
 function startPicker() {
   document.body.classList.add("pick");
   const site = SITE, $$ = q => document.querySelectorAll(q);
-  let pick = {layout: "twitch", theme: "chrono", wide: false, warn: false, gap: false, pc: false, color: 0, name: "", title: "", fixed: "", note: ""}, timer;
+  let pick = {layout: "twitch", theme: "chrono", wide: false, warn: false, gap: false, pc: false, color: 0, size: "1920", long: 1920, name: "", title: "", fixed: "", note: ""}, timer;
   try { pick = {...pick, ...JSON.parse(localStorage.getItem("pick"))}; } catch {}
   if (!LAYOUTS[pick.layout]) pick.layout = "twitch"; if (pick.theme !== "auto" && !THEMES[pick.theme]) pick.theme = "chrono";
   $("#pick").innerHTML = `<div><h1>Choose your overlay</h1><p>Pick a layout and a theme, check the preview, then copy the link into LIVE Studio.</p>
     <h2>Screen</h2><div class="opts" id="screens"><button data-k="tall"><span>Vertical<small>Phone screen, 9:16</small></span></button><button data-k="wide"><span>Landscape<small>Wide screen, 16:9</small></span></button></div>
     <h2>Layout</h2><div class="opts" id="layouts"></div>
     <label class="check" id="gaps"><input type="checkbox" id="gap"><span>Leave space at the top<small>On phones, TikTok puts Game Ranking and LIVE Goal over the top of your video. Check this to start the frame below them.</small></span></label>
+    <h2>Size in LIVE Studio</h2><div class="opts" id="sizes"></div>
+    <div class="fields" id="custom"><label>Width<input id="sw" type="number" inputmode="numeric" min="1"></label><label>Height<input id="sh" type="number" inputmode="numeric" min="1"></label></div>
+    <p id="sizehelp" style="margin-top:10px" role="status"></p>
     ${Object.entries(GROUPS).map(([k, l]) => `<h2>${l}</h2><div class="opts themes" id="${k}"></div>`).join("")}
     <div id="colorbox"><h2>Color for <span id="colorof"></span></h2><div class="opts" id="colors"></div></div>
     <h2>Text on the overlay</h2>
@@ -608,6 +611,7 @@ function startPicker() {
     if (b.parentNode.id === "screens") { pick.wide = k === "wide"; const same = pick.wide ? "wide-" + pick.layout : pick.layout.slice(5); pick.layout = LAYOUTS[same] ? same : pick.wide ? "wide-right" : "twitch"; }
     else if (b.parentNode.id === "layouts") { pick.layout = k; if (LAYOUTS[k].original && pick.theme !== "auto" && !THEMES[pick.theme].old) pick.theme = "chrono"; }
     else if (b.parentNode.id === "colors") pick.color = +k;
+    else if (b.parentNode.id === "sizes") { if (k === "custom" && pick.size !== "custom") pick.long = +pick.size; pick.size = k; }
     else { if (k !== pick.theme) pick.color = 0; pick.theme = k; if (k === "auto") pick.pc = true; else if (!THEMES[k].old && LAYOUTS[pick.layout].original) pick.layout = "console"; }
     update();
   };
@@ -616,6 +620,11 @@ function startPicker() {
   const field = id => id === "title" && pick.pc ? "fixed" : id;
   for (const id of ["name", "title", "note"]) { $("#" + id).value = pick[id]; $("#" + id).oninput = e => { pick[field(id)] = e.target.value; clearTimeout(timer); timer = setTimeout(update, 400); }; }
   $("#copy").onclick = async () => { clearTimeout(timer); update(); $("#url").select(); try { await navigator.clipboard.writeText($("#url").value); } catch { document.execCommand("copy"); } $("#copy").textContent = "Copied"; setTimeout(() => $("#copy").textContent = "Copy link", 1500); };
+  // Sizes are stored as the long side. Typing one side fills in the other, so the overlay always fills its box.
+  const SIZES = {tall: [["1920", "Full size"], ["1376", "For a 1440p monitor"], ["992", "For a 1080p monitor"]], wide: [["1920", "Full size"], ["1600", "For a 1080p monitor"], ["1280", "Small"]]};
+  const dims = long => { const short = Math.round(long * 9 / 16); return pick.wide ? [long, short] : [short, long]; };
+  let typed = "";
+  for (const id of ["sw", "sh"]) $("#" + id).oninput = e => { const v = Math.round(+e.target.value) || 0; pick.long = (id === "sw") === pick.wide ? v : Math.round(v * 16 / 9); typed = id; update(); typed = ""; };
   let shown = "";
   function update() {
     pick.wide = !!LAYOUTS[pick.layout].wide; const L = getLayout(pick.layout, pick.gap), z = v => Math.round(v * 2 / 3), q = [], text = v => encodeURIComponent(v.trim());
@@ -635,7 +644,12 @@ function startPicker() {
     $("#warn").checked = pick.warn; $("#gap").checked = pick.gap; $("#gaps").hidden = !!(L.scene || L.bleed || L.original || L.wide); $("#pc").checked = pick.pc; if ($("#title").value !== title) $("#title").value = title; $("#title").placeholder = pick.pc ? "Leave blank to detect automatically" : "Example: Chrono Cross";
     $("#colorbox").hidden = !tinted;
     if (tinted) { $("#" + THEMES[pick.theme].group).after($("#colorbox")); const t = THEMES[pick.theme]; $("#colorof").textContent = t.label; $("#colors").innerHTML = [["Original"], ...COLORS[pick.theme]].map(([label, filter], i) => tile(i, label, "", `url(${THUMBS[pick.theme]})`, filter)).join(""); $$("#colors button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.k === pick.color)); } $("#notes").hidden = !pick.warn;
-    $("#how").textContent = `Set the width to ${pick.wide ? 1920 : 1080} and the height to ${pick.wide ? 1080 : 1920}. ${pick.wide ? "" : "If the bottom is cut off, use 774 and 1376 instead. "}` + (pick.pc ? "Open the start file before you load the link. If you change the name, copy the link again." : "No terminal needed. If you change the name or the game, copy the link again.");
+    const sizes = SIZES[pick.wide ? "wide" : "tall"], custom = pick.size === "custom"; if (!custom && !sizes.some(([k]) => k === pick.size)) pick.size = "1920";
+    const long = custom ? +pick.long || 0 : +pick.size, [w, h] = dims(long), usable = long >= 320 && long <= 3840;
+    if (typed !== "sw") $("#sw").value = w || ""; if (typed !== "sh") $("#sh").value = h || "";
+    $("#sizes").innerHTML = [...sizes.map(([k, hint]) => tile(k, dims(+k).join(" × "), hint)), tile("custom", "Custom", "Type your own size")].join(""); $$("#sizes button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === pick.size)); $("#custom").hidden = !custom;
+    $("#sizehelp").textContent = custom && !usable ? `Type a ${pick.wide ? "width" : "height"} from 320 to 3840.` : `${custom ? `Type one side and the other fills in to keep the ${pick.wide ? "16:9" : "9:16"} shape. ` : ""}If the bottom is cut off in LIVE Studio, choose a smaller size.`;
+    $("#how").textContent = (usable ? `Set the width to ${w} and the height to ${h}, then select Fit. ` : "") + (pick.pc ? "Open the start file before you load the link. If you change the name, copy the link again." : "No terminal needed. If you change the name or the game, copy the link again.");
     const chatTop = !L.scene && (pick.warn || pick.theme === "auto" || (THEMES[pick.theme] || {}).rated) ? 174 : 66;
     $("#pos").innerHTML = [["Overlay", pick.wide ? [0, 0, 1920, 1080] : [0, 0, 1080, 1920]], ["Game", L.game], ["Camera", L.cam], ["Goal", L.goal], ["Alert", L.alert], ["Chatbox", L.wide && [L.chat[0] + 14, L.chat[1] + chatTop, L.chat[2] - 28, L.chat[3] - chatTop - 14]]].filter(r => r[1]).map(([n, b]) => `<tr><td>${n}</td><td>${["Goal", "Alert", "Chatbox"].includes(n) ? "fits in " : ""}${z(b[2])} × ${z(b[3])}</td><td>${z(b[0])}</td><td>${z(b[1])}</td></tr>`).join("");
     $("#order").textContent = L.scene ? `Show only this overlay${pick.wide ? " and the chatbox," : ""} and hide the game and camera.` : `Source order, from the top: Alert, ${pick.wide ? "Chatbox, " : ""}Goal, Overlay, Camera, Game.`;
